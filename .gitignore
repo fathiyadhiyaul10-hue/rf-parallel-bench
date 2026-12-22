@@ -1,0 +1,9 @@
+﻿.venv/
+__pycache__/
+*.pyc
+verified/
+data/verified/
+*.npy
+*.npz
+*.pkl
+.pytest_cache/
