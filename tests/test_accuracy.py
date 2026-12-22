@@ -52,3 +52,19 @@ def test_fft_reference_consistency():
     ifft_back = np.fft.ifft(fft_ref)
 
     assert np.allclose(ifft_back, frame, rtol=1e-5, atol=1e-5)
+
+
+def test_baseline_frame_psd_and_stream_chunk():
+    from src.rf_baseline import compute_frame_psd, load_frames_npz, stream_iq_psd_chunks
+
+    frames_path = VERIFIED_DIR / "frames_sintetis_N2x128.npz"
+    _, frames, _ = load_frames_npz(frames_path)
+    psd = compute_frame_psd(frames[:16], axis=-1)
+    assert psd.shape == frames[:16].shape
+    assert psd.dtype == np.float32
+    assert np.isfinite(psd).all()
+
+    stream_path = VERIFIED_DIR / "iq_stream_10M_complex64.npy"
+    avg_psd = stream_iq_psd_chunks(stream_path, nfft=1024, chunk_samples=1_000_000)
+    assert avg_psd.shape == (1024,)
+    assert np.isfinite(avg_psd).all()
